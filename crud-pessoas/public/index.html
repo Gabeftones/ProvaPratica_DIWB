@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRUD de Pessoas</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    form { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 10px; max-width: 700px; }
+    input, button { padding: 8px; }
+    table { border-collapse: collapse; margin-top: 20px; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h1>CRUD de Pessoas</h1>
+
+  <form id="formPessoa">
+    <input name="Nome" placeholder="Nome" required>
+    <input name="Nome_Mae" placeholder="Nome da mãe" required>
+    <input name="Nome_Pai" placeholder="Nome do pai" required>
+    <input name="Nascimento" type="date" required>
+    <input name="Naturalidade" placeholder="Naturalidade" required>
+    <input name="Nacionalidade" placeholder="Nacionalidade" required>
+    <input type="hidden" name="Id">
+    <button type="submit">Salvar</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Nome</th><th>Mãe</th><th>Pai</th><th>Nascimento</th><th>Naturalidade</th><th>Nacionalidade</th><th>Ações</th>
+      </tr>
+    </thead>
+    <tbody id="lista"></tbody>
+  </table>
+
+  <script>
+    const form = document.getElementById("formPessoa");
+    const lista = document.getElementById("lista");
+
+    async function carregar() {
+      const pessoas = await fetch("/api/pessoas").then(r => r.json());
+      lista.innerHTML = pessoas.map(p => `
+        <tr>
+          <td>${p.Id}</td>
+          <td>${p.Nome}</td>
+          <td>${p.Nome_Mae}</td>
+          <td>${p.Nome_Pai}</td>
+          <td>${p.Nascimento}</td>
+          <td>${p.Naturalidade}</td>
+          <td>${p.Nacionalidade}</td>
+          <td>
+            <button onclick="editar(${p.Id})">Editar</button>
+            <button onclick="excluir(${p.Id})">Excluir</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const dados = Object.fromEntries(new FormData(form).entries());
+      const id = dados.Id;
+      delete dados.Id;
+
+      await fetch(id ? `/api/pessoas/${id}` : "/api/pessoas", {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dados)
+      });
+
+      form.reset();
+      carregar();
+    });
+
+    async function editar(id) {
+      const p = await fetch(`/api/pessoas/${id}`).then(r => r.json());
+      for (const campo of ["Nome", "Nome_Mae", "Nome_Pai", "Nascimento", "Naturalidade", "Nacionalidade"]) {
+        form.elements[campo].value = p[campo];
+      }
+      form.elements.Id.value = p.Id;
+    }
+
+    async function excluir(id) {
+      await fetch(`/api/pessoas/${id}`, { method: "DELETE" });
+      carregar();
+    }
+
+    carregar();
+  </script>
+</body>
+</html>

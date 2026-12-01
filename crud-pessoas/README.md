@@ -1,0 +1,1 @@
+Comecei a atividade no dia 01/12/2026 ás 19:17 no laboratório da PUC Minas Barreiro.
